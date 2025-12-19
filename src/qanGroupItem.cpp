@@ -27,9 +27,9 @@
 //-----------------------------------------------------------------------------
 // This file is a part of the QuickQanava software library.
 //
-// \file	qanGroupItem.cpp
+// \file    qanGroupItem.cpp
 // \author	benoit@destrat.io
-// \date	2017 03 02
+// \date    2017 03 02
 //-----------------------------------------------------------------------------
 
 // QuickQanava headers
@@ -131,8 +131,7 @@ bool GroupItem::setDragPolicy(DragPolicy dragPolicy) noexcept
     }
     return false;
 }
-GroupItem::DragPolicy          GroupItem::getDragPolicy() noexcept { return _dragPolicy; }
-const GroupItem::DragPolicy    GroupItem::getDragPolicy() const noexcept { return _dragPolicy; }
+GroupItem::DragPolicy    GroupItem::getDragPolicy() const noexcept { return _dragPolicy; }
 
 void    GroupItem::groupMoved()
 {
@@ -217,7 +216,7 @@ void    GroupItem::mouseDoubleClickEvent(QMouseEvent* event)
     if (event->button() == Qt::LeftButton &&
         (getNode() != nullptr &&
          !getNode()->getLocked()))
-        emit groupDoubleClicked(this, event->localPos());
+        emit groupDoubleClicked(this, event->position());
 }
 
 void    GroupItem::mousePressEvent(QMouseEvent* event)
@@ -235,9 +234,9 @@ void    GroupItem::mousePressEvent(QMouseEvent* event)
     }
 
     if (event->button() == Qt::LeftButton)
-        emit groupClicked(this, event->localPos());
+        emit groupClicked(this, event->position());
     else if (event->button() == Qt::RightButton)
-        emit groupRightClicked(this, event->localPos());
+        emit groupRightClicked(this, event->position());
 }
 //-----------------------------------------------------------------------------
 

@@ -27,9 +27,9 @@
 //-----------------------------------------------------------------------------
 // This file is a part of the QuickQanava software library.
 //
-// \file	qanGraph.cpp
+// \file    qanGraph.cpp
 // \author	benoit@destrat.io
-// \date	2004 February 15
+// \date    2004 February 15
 //-----------------------------------------------------------------------------
 
 // Std headers
@@ -68,14 +68,8 @@ Graph::Graph(QQuickItem* parent) noexcept :
 
 Graph::~Graph()
 {
-    // Force diconnection of node/edges signals, it avoid
-    // triggering code on this partially deleted graph when a node or
-    // edge destroyed() signal is binded to something that try to access this
-    // partially destroyed graph (for example a nodes/edges model...!).
-    for (const auto node: get_nodes())
-        node->disconnect(node, 0, 0, 0);
-    for (const auto edge: get_edges())
-        edge->disconnect(edge, 0, 0, 0);
+    // Note 20251219: forced disconnection of all signals from nodes and edges removed, it was a fix
+    // for pre qt6 versions and is not recommended with latest Qt versions.
 }
 
 void    Graph::classBegin()
@@ -243,7 +237,7 @@ qan::Group* Graph::groupAt(const QPointF& p, const QSizeF& s, const QQuickItem* 
     // 1.
     std::vector<qan::Group*> groups;
     groups.reserve(static_cast<unsigned int>(get_groups().size()));
-    for (const auto group : qAsConst(get_groups().getContainer())) {
+    for (const auto group : std::as_const(get_groups().getContainer())) {
         if (group != nullptr)
             groups.push_back(group);
     }
@@ -265,7 +259,7 @@ qan::Group* Graph::groupAt(const QPointF& p, const QSizeF& s, const QQuickItem* 
     // 3.
     if (getContainerItem() == nullptr)
             return nullptr;
-    for (const auto group : qAsConst(groups)) {
+    for (const auto group : std::as_const(groups)) {
         if (group &&
             group->getItem() != nullptr &&
             group->getItem() != except) {
@@ -1396,21 +1390,21 @@ void    Graph::selectAll()
 void    Graph::removeSelection()
 {
     const auto& selectedNodes = getSelectedNodes();
-    for (const auto& node: qAsConst(selectedNodes))
+    for (const auto& node: std::as_const(selectedNodes))
         if (node &&
             !node->getIsProtected() &&
             !node->getLocked())
             removeNode(node);
 
     const auto& selectedGroups = getSelectedGroups();
-    for (const auto& group: qAsConst(selectedGroups))
+    for (const auto& group: std::as_const(selectedGroups))
         if (group &&
             !group->getIsProtected() &&
             !group->getLocked())
             removeGroup(group);
 
     const auto& selectedEdges = getSelectedEdges();
-    for (const auto& edge: qAsConst(selectedEdges))
+    for (const auto& edge: std::as_const(selectedEdges))
         if (edge &&
             !edge->getIsProtected() &&
             !edge->getLocked())
@@ -1449,7 +1443,7 @@ void    Graph::clearSelection()
     std::copy(_selectedEdges.cbegin(),
               _selectedEdges.cend(),
               std::back_inserter(selectedEdgesCopy));
-    for (auto& edge : qAsConst(selectedEdgesCopy))
+    for (auto& edge : std::as_const(selectedEdgesCopy))
         if (edge != nullptr &&
             edge->getItem() != nullptr)
             edge->getItem()->setSelected(false);
@@ -2262,7 +2256,7 @@ bool    Graph::isAncestor(const qan::Node& node, const qan::Node& candidate) con
 auto    Graph::collectGroupsNodes(const QVector<const qan::Group*>& groups) const noexcept -> std::unordered_set<const qan::Node*>
 {
     std::unordered_set<const qan::Node*> r;
-    for (const auto group: qAsConst(groups))  // Collect all group nodes and their sub groups nodes
+    for (const auto group: std::as_const(groups))  // Collect all group nodes and their sub groups nodes
         if (group != nullptr)           // recursively
             collectGroupNodes_rec(group, r);
     return r;
